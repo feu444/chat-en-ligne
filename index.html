@@ -45,7 +45,7 @@
 <label for="nick">Votre nom</label><input id="nick" maxlength="24" placeholder="Ex. Alex">
 <label for="room">Nom du salon</label><input id="room" maxlength="40" value="general">
 <button id="go">Entrer</button>
-<p class="hint">Sans compte ni base de donnees : les messages et les medias restent dans le salon, sur un service public. Tous doivent ecrire le meme nom de salon.</p></div>
+<p class="hint">Sans compte ni base de données : les messages et les médias restent dans le salon, sur un service public. Tous doivent ecrire le meme nom de salon.</p></div>
 <div id="app" style="display:none">
 <div id="top"><span id="who"></span><span id="st">connexion...</span></div>
 <div id="msgs"></div>
@@ -59,7 +59,7 @@
 <script>
 var MQTT_URL="wss://broker.emqx.io:8084/mqtt";
 var CH=500000, MAXB=52428800;
-var nick="",room="general",client=null,msgs=[],blobs={},pending={};
+var nick="",room="general",client=null,msgs=[],blobs={},pending={},started=false,aPublier=false;
 var rec=null,recChunks=[],recTimer=null;
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -72,7 +72,7 @@ function prog(p,t){if(p===null){$("prog").style.display="none";return;}$("prog")
 function base(){return "twinchat/"+room.toLowerCase().replace(/[^a-z0-9_-]/g,"");}
 function connecter(){
   client=mqtt.connect(MQTT_URL,{clientId:"twin_"+uid(),clean:true,reconnectPeriod:3000,connectTimeout:8000});
-  client.on("connect",function(){statut("connecte");client.subscribe(base()+"/log");client.subscribe(base()+"/b/+/+");});
+  client.on("connect",function(){statut("connecté");client.subscribe(base()+"/log");client.subscribe(base()+"/b/+/+");for(var id in pending){client.subscribe(base()+"/b/"+id+"/+");}if(aPublier){aPublier=false;publier();}});
   client.on("reconnect",function(){statut("reconnexion...");});
   client.on("error",function(){statut("hors ligne");});
   client.on("message",function(t,p){
@@ -86,7 +86,7 @@ function connecter(){
   });
 }
 function publier(){
-  if(!client||!client.connected)return;
+  if(!client||!client.connected){aPublier=true;return;}
   var payload=JSON.stringify({v:1,msgs:msgs.slice(-150)});
   while(payload.length>600000&&msgs.length>1){msgs.shift();payload=JSON.stringify({v:1,msgs:msgs});}
   client.publish(base()+"/log",payload,{retain:true,qos:0});
@@ -160,12 +160,13 @@ function compresser(f,cb){
     if(w>max||h>max){var k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k);}
     var c=document.createElement("canvas");c.width=w;c.height=h;
     c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
-    c.toBlob(function(b){cb(new File([b],(f.name||"photo").replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"}));},"image/jpeg",0.78);
+    c.toBlob(function(b){if(!b){cb(f);return;}cb(new File([b],(f.name||"photo").replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"}));},"image/jpeg",0.78);
   };
   img.onerror=function(){URL.revokeObjectURL(url);cb(f);};
   img.src=url;
 }
 function envoieMedia(f,kind,nom){
+  if(!f.size){alert("Fichier vide.");return;}
   if(f.size>MAXB){alert("Fichier trop gros (50 Mo maximum).");return;}
   if(!client||!client.connected){alert("Pas de connexion au salon. Reessayez dans un instant.");return;}
   var id=uid(),n=Math.ceil(f.size/CH),i=0;
@@ -203,21 +204,28 @@ $("mic").onclick=function(){
     };
     rec.start();$("mic").textContent="\u23F9";
     recTimer=setTimeout(function(){if(rec&&rec.state==="recording")rec.stop();},120000);
-  }).catch(function(){alert("Acces au micro refuse");});
+  }).catch(function(){$("mic").textContent="\uD83C\uDFA4";alert("Accès au micro refusé");});
 };
 $("go").onclick=function(){
-  var n=$("nick").value.trim()||"Invite",r=$("room").value.trim()||"general";
-  localStorage.setItem("nick",n);localStorage.setItem("room",r);demarrer(n,r);
+  var n=$("nick").value.trim()||"Invité",r=$("room").value.trim()||"general";
+  try{localStorage.setItem("nick",n);localStorage.setItem("room",r);}catch(e){}
+  demarrer(n,r);
 };
+["nick","room"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("go").click();}});});
 function demarrer(n,r){nick=n;room=r;started=true;$("setup").style.display="none";$("app").style.display="flex";$("who").textContent=nick+" - salon "+room;connecter();}
-(function(){var n=localStorage.getItem("nick"),r=localStorage.getItem("room");if(n)$("nick").value=n;if(r)$("room").value=r;if(n&&r)demarrer(n,r);})();
+(function(){var n=null,r=null;try{n=localStorage.getItem("nick");r=localStorage.getItem("room");}catch(e){}if(n)$("nick").value=n;if(r)$("room").value=r;if(n&&r)demarrer(n,r);})();
 
+var TQDATE="2026-12-10";
+function mtlParts(){try{var o={};new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value;});if(o.hour&&o.day)return o;}catch(e){}var d=new Date();var z=function(n){return (n<10?"0":"")+n;};return {year:String(d.getFullYear()),month:z(d.getMonth()+1),day:z(d.getDate()),hour:String(d.getHours()),minute:String(d.getMinutes())};}
+function mtlMin(){var o=mtlParts();return (parseInt(o.hour,10)%24)*60+parseInt(o.minute,10);}
+function mtlDate(){var o=mtlParts();return o.year+"-"+o.month+"-"+o.day;}
+function dateLbl(s){var p=s.split("-");return new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10)).toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});}
 var TQ=[["01:55","Le père Noël est une ordure",1],["03:27","La période de questions",0],["04:28","Le monde secret du père Noël",0],["04:52","Bluey",0],["05:00","La Pat'Patrouille",0],["05:23","Patamuse",0],["05:26","L'univers des Coucou",0],["05:27","Tulipop",0],["05:34","Les trois Bricochons",0],["05:45","Simon",0],["05:50","Sam le pompier",0],["06:00","Les puffinuuks",0],["06:06","Moley",0],["06:17","Les aventures du petit pingouin",0],["06:23","Sealook: drôles de phoques",0],["06:25","Grizzy et les lemmings",0],["06:32","La famille Weasy",0],["06:39","Bébé Lemmings",0],["06:46","Les puffinuuks",0],["06:51","Bluey",0],["06:58","Les Schtroumpfs 3D",0],["07:09","Idéfix et les Irréductibles",0],["07:24","Les puffinuuks",0],["07:30","Miraculous: Les aventures de Ladybug et Chat Noir",0],["07:56","Athleticus",0],["08:00","La Pat' Patrouille: La super patrouille",0],["08:46","Opération Chouettage de dragon",0],["09:00","Planète 51",1],["10:38","Croc Marmottes",0],["10:45","Shlomo et le rabbin",0],["10:54","Le beau chaos",0],["10:57","Athleticus",0],["11:00","Hiveraganza",0],["11:30","Le monde secret du père Noël",0],["11:57","Ta vie sans ça",0],["12:00","Le coeur en braille",1],["13:36","La baie des Kangourous - Les parents débarquent !",0],["14:00","Les mystérieuses cités d'or",0],["14:30","Coup de génie",0],["14:40","Drôlement débrouillards",0],["14:52","Défense de nourrir les animaux",0],["14:56","Sealook: drôles de phoques",0],["15:00","La guerre des tuques",1],["16:39","Le livre des dragons",0],["16:57","Athleticus",0],["17:00","Documentaire",0],["18:00","Fanny - la série",0],["18:30","Astérix et le coup du menhir",1],["20:00","Nuits blanches à Seattle",1],["22:00","Pour une fois",0],["23:00","Pour l'amour d'Hollywood",1]];
 function tvMin(h){var p=h.split(":");return parseInt(p[0],10)*60+parseInt(p[1],10);}
 function renduTV(){
-  var now=new Date(),m=now.getHours()*60+now.getMinutes();
+  var m=mtlMin();
   var d=document.getElementById("tvdate");
-  if(d)d.textContent="Télé-Québec · "+now.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · heures de Montréal · émissions terminées masquées";
+  if(d){var txt="Télé-Québec · "+dateLbl(TQDATE)+" · heures de Montréal · émissions terminées masquées";if(mtlDate()!==TQDATE)txt+=" · grille à mettre à jour";d.textContent=txt;}
   var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";
   var cur=-1;
   for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}
@@ -237,11 +245,10 @@ function renduTV(){
     var r=document.createElement("div");r.className="row"+(j===cur?" cur":"");
     var h=document.createElement("span");h.className="h";h.textContent=TQ[j][0];
     var t=document.createElement("span");t.className="t";
-    t.textContent=TQ[j][1]+(TQ[j][2]?" (film)":"");
+    if(TQ[j][2]){t.textContent=TQ[j][1]+" ";var fs2=document.createElement("span");fs2.className="film";fs2.textContent="(film)";t.appendChild(fs2);}else{t.textContent=TQ[j][1];}
     r.appendChild(h);r.appendChild(t);box.appendChild(r);
   }
 }
-var started=false;
 function basculer(v){
   document.getElementById("tabchat").className=(v==="chat"?"on":"");
   document.getElementById("tabtv").className=(v==="tv"?"on":"");
