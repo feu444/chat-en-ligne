@@ -217,7 +217,7 @@ function tvMin(h){var p=h.split(":");return parseInt(p[0],10)*60+parseInt(p[1],1
 function renduTV(){
   var now=new Date(),m=now.getHours()*60+now.getMinutes();
   var d=document.getElementById("tvdate");
-  if(d)d.textContent="Télé-Québec · "+now.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · heures de Montréal";
+  if(d)d.textContent="Télé-Québec · "+now.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · heures de Montréal · émissions terminées masquées";
   var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";
   var cur=-1;
   for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}
@@ -232,6 +232,8 @@ function renduTV(){
     nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" – "+fmt(fin)+" · reste "+reste+" min</div><div class=\"pb\"><div class=\"pbi\" style=\"width:"+(pct*100).toFixed(0)+'%\"></div></div>';
   }
   for(var j=0;j<TQ.length;j++){
+    var finJ=(j+1<TQ.length)?tvMin(TQ[j+1][0]):1440;
+    if(finJ<=m&&j!==cur)continue;
     var r=document.createElement("div");r.className="row"+(j===cur?" cur":"");
     var h=document.createElement("span");h.className="h";h.textContent=TQ[j][0];
     var t=document.createElement("span");t.className="t";
