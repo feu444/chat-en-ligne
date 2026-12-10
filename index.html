@@ -33,12 +33,17 @@
 .row.cur{background:#1d2b40;box-shadow:inset 3px 0 0 #2f81f7}
 .row.cur .h,.row.cur .t{color:#e8edf3;font-weight:600}
 .row .film{color:#7cc4ff}
+.row .r{margin-left:auto;font-size:11px;color:#7d8ea0;white-space:nowrap;font-variant-numeric:tabular-nums}
 #now{background:#1d2b40;border-radius:14px;padding:14px 16px;margin-bottom:16px}
 #now .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7cc4ff;font-weight:700}
 #now .ttl{font-size:19px;font-weight:700;margin:6px 0 4px;line-height:1.25}
 #now .sub{font-size:12px;color:#9fb0c2}
 #now .pb{height:6px;background:#222a34;border-radius:4px;overflow:hidden;margin-top:10px}
 #now .pbi{height:6px;background:#2f81f7}
+#now .cds{display:flex;gap:8px;margin-top:12px}
+#now .cd{flex:1;background:#0f1216;border-radius:10px;padding:8px 10px}
+#now .cdv{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#now .cdl{font-size:11px;color:#9fb0c2;margin-top:3px;line-height:1.25}
 </style></head><body>
 <div id="tabs"><button id="tabchat" class="on">&#128172; Clavardage</button><button id="tabtv">&#128250; Horaire t&eacute;l&eacute;</button></div>
 <div id="setup"><h1>Salon de clavardage</h1>
@@ -59,7 +64,7 @@
 <script>
 var MQTT_URL="wss://broker.emqx.io:8084/mqtt";
 var CH=500000, MAXB=52428800;
-var nick="",room="general",client=null,msgs=[],blobs={},pending={},started=false,aPublier=false;
+var nick="",room="general",client=null,msgs=[],blobs={},pending={},started=false,aPublier=false,FIN=0,NEXT=0,ROWS=[];
 var rec=null,recChunks=[],recTimer=null;
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -216,8 +221,11 @@ function demarrer(n,r){nick=n;room=r;started=true;$("setup").style.display="none
 (function(){var n=null,r=null;try{n=localStorage.getItem("nick");r=localStorage.getItem("room");}catch(e){}if(n)$("nick").value=n;if(r)$("room").value=r;if(n&&r)demarrer(n,r);})();
 
 var TQDATE="2026-12-10";
-function mtlParts(){try{var o={};new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value;});if(o.hour&&o.day)return o;}catch(e){}var d=new Date();var z=function(n){return (n<10?"0":"")+n;};return {year:String(d.getFullYear()),month:z(d.getMonth()+1),day:z(d.getDate()),hour:String(d.getHours()),minute:String(d.getMinutes())};}
+function mtlParts(){try{var o={};new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value;});if(o.hour&&o.day)return o;}catch(e){}var d=new Date();var z=function(n){return (n<10?"0":"")+n;};return {year:String(d.getFullYear()),month:z(d.getMonth()+1),day:z(d.getDate()),hour:String(d.getHours()),minute:String(d.getMinutes()),second:String(d.getSeconds())};}
 function mtlMin(){var o=mtlParts();return (parseInt(o.hour,10)%24)*60+parseInt(o.minute,10);}
+function mtlSec(){var o=mtlParts();return (parseInt(o.hour,10)%24)*3600+parseInt(o.minute,10)*60+parseInt(o.second||"0",10);}
+function duree(s){if(s<0)s=0;var hh2=Math.floor(s/3600),mm2=Math.floor((s%3600)/60),ss2=s%60;var p2=function(n){return (n<10?"0":"")+n;};return hh2>0?(hh2+" h "+p2(mm2)+" min"):(mm2+" min "+p2(ss2)+" s");}
+function tick(){var s=mtlSec();var e=document.getElementById("cdEnd");if(e)e.textContent=duree(FIN-s);var n=document.getElementById("cdNext");if(n)n.textContent=duree(NEXT-s);for(var i=0;i<TQ.length;i++){var el=ROWS[i];if(!el)continue;var st=tvMin(TQ[i][0])*60,en=(i+1<TQ.length?tvMin(TQ[i+1][0]):1440)*60;if(s>=st&&s<en)el.textContent="reste "+duree(en-s);else if(s<st)el.textContent="dans "+duree(st-s);else el.textContent="terminé";}}
 function mtlDate(){var o=mtlParts();return o.year+"-"+o.month+"-"+o.day;}
 function dateLbl(s){var p=s.split("-");return new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10)).toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});}
 var TQ=[["01:55","Le père Noël est une ordure",1],["03:27","La période de questions",0],["04:28","Le monde secret du père Noël",0],["04:52","Bluey",0],["05:00","La Pat'Patrouille",0],["05:23","Patamuse",0],["05:26","L'univers des Coucou",0],["05:27","Tulipop",0],["05:34","Les trois Bricochons",0],["05:45","Simon",0],["05:50","Sam le pompier",0],["06:00","Les puffinuuks",0],["06:06","Moley",0],["06:17","Les aventures du petit pingouin",0],["06:23","Sealook: drôles de phoques",0],["06:25","Grizzy et les lemmings",0],["06:32","La famille Weasy",0],["06:39","Bébé Lemmings",0],["06:46","Les puffinuuks",0],["06:51","Bluey",0],["06:58","Les Schtroumpfs 3D",0],["07:09","Idéfix et les Irréductibles",0],["07:24","Les puffinuuks",0],["07:30","Miraculous: Les aventures de Ladybug et Chat Noir",0],["07:56","Athleticus",0],["08:00","La Pat' Patrouille: La super patrouille",0],["08:46","Opération Chouettage de dragon",0],["09:00","Planète 51",1],["10:38","Croc Marmottes",0],["10:45","Shlomo et le rabbin",0],["10:54","Le beau chaos",0],["10:57","Athleticus",0],["11:00","Hiveraganza",0],["11:30","Le monde secret du père Noël",0],["11:57","Ta vie sans ça",0],["12:00","Le coeur en braille",1],["13:36","La baie des Kangourous - Les parents débarquent !",0],["14:00","Les mystérieuses cités d'or",0],["14:30","Coup de génie",0],["14:40","Drôlement débrouillards",0],["14:52","Défense de nourrir les animaux",0],["14:56","Sealook: drôles de phoques",0],["15:00","La guerre des tuques",1],["16:39","Le livre des dragons",0],["16:57","Athleticus",0],["17:00","Documentaire",0],["18:00","Fanny - la série",0],["18:30","Astérix et le coup du menhir",1],["20:00","Nuits blanches à Seattle",1],["22:00","Pour une fois",0],["23:00","Pour l'amour d'Hollywood",1]];
@@ -226,7 +234,7 @@ function renduTV(){
   var m=mtlMin();
   var d=document.getElementById("tvdate");
   if(d){var txt="Télé-Québec · "+dateLbl(TQDATE)+" · heures de Montréal · émissions terminées masquées";if(mtlDate()!==TQDATE)txt+=" · grille à mettre à jour";d.textContent=txt;}
-  var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";
+  var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";ROWS=[];
   var cur=-1;
   for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}
   var nb=document.getElementById("now");
@@ -237,7 +245,7 @@ function renduTV(){
     var reste=fin-m;if(reste<0)reste=0;
     var pct=Math.max(0,Math.min(1,(m-deb)/Math.max(1,fin-deb)));
     var fmt=function(x){if(x>=1440)x=1440;var h=Math.floor(x/60),mi=x%60;if(h>=24)h=0;return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi;};
-    nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" – "+fmt(fin)+" · reste "+reste+" min</div><div class=\"pb\"><div class=\"pbi\" style=\"width:"+(pct*100).toFixed(0)+'%\"></div></div>';
+    FIN=fin*60;NEXT=((cur+1<TQ.length)?tvMin(TQ[cur+1][0]):1440)*60;var nt=(cur+1<TQ.length)?TQ[cur+1][1]:"la fin de la journée";nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" – "+fmt(fin)+'</div><div class="cds"><div class="cd"><div class="cdv" id="cdEnd">–</div><div class="cdl">avant la fin</div></div><div class="cd"><div class="cdv" id="cdNext">–</div><div class="cdl" id="cdNextLbl">avant '+esc(nt)+'</div></div></div><div class="pb"><div class="pbi" style="width:'+(pct*100).toFixed(0)+'%"></div></div>';
   }
   for(var j=0;j<TQ.length;j++){
     var finJ=(j+1<TQ.length)?tvMin(TQ[j+1][0]):1440;
@@ -246,8 +254,9 @@ function renduTV(){
     var h=document.createElement("span");h.className="h";h.textContent=TQ[j][0];
     var t=document.createElement("span");t.className="t";
     if(TQ[j][2]){t.textContent=TQ[j][1]+" ";var fs2=document.createElement("span");fs2.className="film";fs2.textContent="(film)";t.appendChild(fs2);}else{t.textContent=TQ[j][1];}
-    r.appendChild(h);r.appendChild(t);box.appendChild(r);
+    var rr=document.createElement("span");rr.className="r";ROWS[j]=rr;r.appendChild(h);r.appendChild(t);r.appendChild(rr);box.appendChild(r);
   }
+  tick();
 }
 function basculer(v){
   document.getElementById("tabchat").className=(v==="chat"?"on":"");
@@ -258,5 +267,5 @@ function basculer(v){
 }
 document.getElementById("tabchat").onclick=function(){basculer("chat");};
 document.getElementById("tabtv").onclick=function(){basculer("tv");};
-renduTV();setInterval(renduTV,20000);
+renduTV();setInterval(renduTV,20000);setInterval(tick,1000);
 </script></body></html>
