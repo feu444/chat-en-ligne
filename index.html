@@ -47,7 +47,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
 .script b{color:var(--ok)}
 </style></head><body>
 <header><div class="logo">💬</div><div class="htxt"><div class="h1" id="h1">Salon de clavardage</div><div class="h2" id="h2">Connexion…</div></div><div class="dot" id="dot"></div></header>
-<main id="list"><div class="sys">Bienvenue. Photos, vocaux, vidéos et fichiers (ZIP inclus) jusqu'à 2 Mo.</div></main>
+<main id="list"><div class="sys">Bienvenue. Photos, vocaux, vidéos et fichiers (ZIP inclus). Les gros fichiers sont découpés en morceaux puis reconstruits à l'arrivée (limite 30 Mo).</div></main>
 <div id="prog"><div class="prow"><span id="pname">Envoi…</span><span id="ppct">0 %</span></div><div class="pbar"><div class="pfill" id="pfill"></div></div></div>
 <form id="form">
   <button class="btn" type="button" id="pick" title="Photo, vidéo ou fichier">📎</button>
@@ -77,7 +77,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
       ppct=document.getElementById('ppct'), pfill=document.getElementById('pfill');
   var name='', room='', client=null, seen={}, incoming={}, outgoing={}, queue=[], busy=false,
       brokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'], bi=0, connected=false;
-  var MAX=2000000, CH=16000;
+  var MAX=30000000, CH=48000;
 
   var q=new URLSearchParams(location.search);
   if(q.get('room')) document.getElementById('room').value=q.get('room');
@@ -229,7 +229,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
     prepare(job).then(function(it){
       if(!it){ busy=false; pump(); return; }
       if(it.blob.size>MAX){
-        sys('« '+it.fileName+' » est trop lourd ('+Math.round(it.blob.size/1024)+' Ko) : limite 2 Mo.');
+        sys('« '+it.fileName+' » dépasse la limite de 30 Mo ('+Math.round(it.blob.size/1048576)+' Mo).');
         busy=false; pump(); return;
       }
       sendBlob(it).then(function(){ busy=false; setTimeout(pump,150); });
@@ -264,8 +264,8 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
             }
             pub({id:id,k:'chunk',i:i,d:chunks[i]},1).then(function(ok){
               i++;
-              setProg('Envoi de '+(it.fileName||'fichier')+' · '+i+'/'+total, i/total*100);
-              setTimeout(step, ok?60:120);
+              setProg('Envoi de '+(it.fileName||'fichier')+' · morceau '+i+'/'+total, i/total*100);
+              setTimeout(step, ok?12:50);
             });
           }
           step();
