@@ -30,7 +30,7 @@
 <div id="top"><span id="who"></span><span id="st">connexion...</span></div>
 <div id="msgs"></div>
 <div id="prog"><div id="progtrack"><div id="progbar"></div></div><span id="progtxt"></span></div>
-<div id="bar"><button id="attach" title="Joindre">&#128206;</button><button id="mic" title="Vocal">&#127908;</button>
+<div id="bar"><button id="attach" title="Joindre">&#128206;</button><button id="mic" title="Vocal">&#127908;</button><button id="big" title="Gros fichier">&#128228;</button>
 <input id="file" type="file" multiple style="display:none"><input id="txt" placeholder="Votre message..." autocomplete="off">
 <button id="send">&#10148;</button></div></div>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
@@ -166,6 +166,7 @@ function envoieMedia(f,kind,nom){
   prog(0,"Preparation...");
   suivant();
 }
+$("big").onclick=function(){window.open("https://www.swisstransfer.com/","_blank");alert("Televersez votre fichier sur SwissTransfer (jusqu a 50 Go), puis collez le lien ici : tout le monde pourra le telecharger.");};
 $("mic").onclick=function(){
   if(rec&&rec.state==="recording"){rec.stop();return;}
   if(!navigator.mediaDevices||!window.MediaRecorder){alert("Micro non disponible");return;}
