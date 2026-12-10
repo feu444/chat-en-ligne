@@ -229,7 +229,7 @@ function renduTV(){
     var reste=fin-m;if(reste<0)reste=0;
     var pct=Math.max(0,Math.min(1,(m-deb)/Math.max(1,fin-deb)));
     var fmt=function(x){if(x>=1440)x=1440;var h=Math.floor(x/60),mi=x%60;if(h>=24)h=0;return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi;};
-    nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" – "+fmt(fin)+" · reste "+reste+" min</div><div class=\"pb\"><div class=\"pbi\" style=\"width:"+(pct*100).toFixed(0)+'%\"></div></div>';
+    nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" – "+fmt(fin)+" · reste "+reste+" min</div><div class=\"pb\"><div class=\"pbi\" style=\"width:"+(pct*100).toFixed(0)+'%\"></div></div>';
   }
   for(var j=0;j<TQ.length;j++){
     var r=document.createElement("div");r.className="row"+(j===cur?" cur":"");
