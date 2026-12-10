@@ -36,7 +36,7 @@
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
 var MQTT_URL="wss://broker.emqx.io:8084/mqtt";
-var CH=180000, MAXB=10485760;
+var CH=500000, MAXB=52428800;
 var nick="",room="general",client=null,msgs=[],blobs={},pending={};
 var rec=null,recChunks=[],recTimer=null;
 function $(i){return document.getElementById(i);}
@@ -144,7 +144,7 @@ function compresser(f,cb){
   img.src=url;
 }
 function envoieMedia(f,kind,nom){
-  if(f.size>MAXB){alert("Fichier trop gros (10 Mo maximum dans cette version).");return;}
+  if(f.size>MAXB){alert("Fichier trop gros (50 Mo maximum).");return;}
   if(!client||!client.connected){alert("Pas de connexion au salon. Reessayez dans un instant.");return;}
   var id=uid(),n=Math.ceil(f.size/CH),i=0;
   var reader=new FileReader();
@@ -159,7 +159,7 @@ function envoieMedia(f,kind,nom){
       var b64=String(reader.result).split(",")[1]||"";
       client.publish(base()+"/b/"+id+"/"+i,b64,{retain:true,qos:0});
       i++;prog(i/n,"Preparation "+Math.round(i/n*100)+" %");
-      setTimeout(suivant,80);
+      setTimeout(suivant,60);
     };
     reader.readAsDataURL(blob);
   }
