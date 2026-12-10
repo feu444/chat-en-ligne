@@ -33,6 +33,12 @@
 .row.cur{background:#1d2b40;box-shadow:inset 3px 0 0 #2f81f7}
 .row.cur .h,.row.cur .t{color:#e8edf3;font-weight:600}
 .row .film{color:#7cc4ff}
+#now{background:#1d2b40;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+#now .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7cc4ff;font-weight:700}
+#now .ttl{font-size:19px;font-weight:700;margin:6px 0 4px;line-height:1.25}
+#now .sub{font-size:12px;color:#9fb0c2}
+#now .pb{height:6px;background:#222a34;border-radius:4px;overflow:hidden;margin-top:10px}
+#now .pbi{height:6px;background:#2f81f7}
 </style></head><body>
 <div id="tabs"><button id="tabchat" class="on">&#128172; Clavardage</button><button id="tabtv">&#128250; Horaire t&eacute;l&eacute;</button></div>
 <div id="setup"><h1>Salon de clavardage</h1>
@@ -47,7 +53,8 @@
 <div id="bar"><button id="attach" title="Joindre">&#128206;</button><button id="mic" title="Vocal">&#127908;</button><button id="big" title="Gros fichier">&#128228;</button>
 <input id="file" type="file" multiple style="display:none"><input id="txt" placeholder="Votre message..." autocomplete="off">
 <button id="send">&#10148;</button></div></div>
-<div id="tv"><h2>Horaire t&eacute;l&eacute;</h2><p id="tvdate"></p><div id="tvlist"></div></div>
+<div id="tv"><h2>Horaire t&eacute;l&eacute;</h2><p id="tvdate"></p><div id="now"></div>
+<div id="tvlist"></div></div>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
 var MQTT_URL="wss://broker.emqx.io:8084/mqtt";
@@ -205,15 +212,25 @@ $("go").onclick=function(){
 function demarrer(n,r){nick=n;room=r;started=true;$("setup").style.display="none";$("app").style.display="flex";$("who").textContent=nick+" - salon "+room;connecter();}
 (function(){var n=localStorage.getItem("nick"),r=localStorage.getItem("room");if(n)$("nick").value=n;if(r)$("room").value=r;if(n&&r)demarrer(n,r);})();
 
-var TQ=[["05:00","La Pat'Patrouille",0],["05:23","Patamuse",0],["05:26","L'univers des Coucou",0],["05:27","Tulipop",0],["05:34","Les trois Bricochons",0],["05:45","Simon",0],["05:50","Sam le pompier",0],["06:00","Les puffinuuks",0],["06:06","Moley",0],["06:17","Les aventures du petit pingouin",0],["06:23","Sealook: drôles de phoques",0],["06:25","Grizzy et les lemmings",0],["06:32","La famille Weasy",0],["06:39","Bébé Lemmings",0],["06:46","Les puffinuuks",0],["06:51","Bluey",0],["06:58","Les Schtroumpfs 3D",0],["07:09","Idéfix et les Irréductibles",0],["07:24","Les puffinuuks",0],["07:30","Miraculous: Les aventures de Ladybug et Chat Noir",0],["07:56","Athleticus",0],["08:00","La Pat' Patrouille: La super patrouille",0],["08:46","Opération Chouettage de dragon",0],["09:00","Planète 51",1],["10:38","Croc Marmottes",0],["10:45","Shlomo et le rabbin",0],["10:54","Le beau chaos",0],["10:57","Athleticus",0],["11:00","Hiveraganza",0],["11:30","Le monde secret du père Noël",0],["11:57","Ta vie sans ça",0],["12:00","Le coeur en braille",1],["13:36","La baie des Kangourous - Les parents débarquent !",0],["14:00","Les mystérieuses cités d'or",0],["14:30","Coup de génie",0],["14:40","Drôlement débrouillards",0],["14:52","Défense de nourrir les animaux",0],["14:56","Sealook: drôles de phoques",0],["15:00","La guerre des tuques",1],["16:39","Le livre des dragons",0],["16:57","Athleticus",0],["17:00","Documentaire",0],["18:00","Fanny - la série",0],["18:30","Astérix et le coup du menhir",1],["20:00","Nuits blanches à Seattle",1],["22:00","Pour une fois",0],["23:00","Pour l'amour d'Hollywood",1]];
+var TQ=[["05:00","La Pat'Patrouille",0],["05:23","Patamuse",0],["05:26","L'univers des Coucou",0],["05:27","Tulipop",0],["05:34","Les trois Bricochons",0],["05:45","Simon",0],["05:50","Sam le pompier",0],["06:00","Les puffinuuks",0],["06:06","Moley",0],["06:17","Les aventures du petit pingouin",0],["06:23","Sealook: drÃ´les de phoques",0],["06:25","Grizzy et les lemmings",0],["06:32","La famille Weasy",0],["06:39","BÃ©bÃ© Lemmings",0],["06:46","Les puffinuuks",0],["06:51","Bluey",0],["06:58","Les Schtroumpfs 3D",0],["07:09","IdÃ©fix et les IrrÃ©ductibles",0],["07:24","Les puffinuuks",0],["07:30","Miraculous: Les aventures de Ladybug et Chat Noir",0],["07:56","Athleticus",0],["08:00","La Pat' Patrouille: La super patrouille",0],["08:46","OpÃ©ration Chouettage de dragon",0],["09:00","PlanÃ¨te 51",1],["10:38","Croc Marmottes",0],["10:45","Shlomo et le rabbin",0],["10:54","Le beau chaos",0],["10:57","Athleticus",0],["11:00","Hiveraganza",0],["11:30","Le monde secret du pÃ¨re NoÃ«l",0],["11:57","Ta vie sans Ã§a",0],["12:00","Le coeur en braille",1],["13:36","La baie des Kangourous - Les parents dÃ©barquent !",0],["14:00","Les mystÃ©rieuses citÃ©s d'or",0],["14:30","Coup de gÃ©nie",0],["14:40","DrÃ´lement dÃ©brouillards",0],["14:52","DÃ©fense de nourrir les animaux",0],["14:56","Sealook: drÃ´les de phoques",0],["15:00","La guerre des tuques",1],["16:39","Le livre des dragons",0],["16:57","Athleticus",0],["17:00","Documentaire",0],["18:00","Fanny - la sÃ©rie",0],["18:30","AstÃ©rix et le coup du menhir",1],["20:00","Nuits blanches Ã  Seattle",1],["22:00","Pour une fois",0],["23:00","Pour l'amour d'Hollywood",1]];
 function tvMin(h){var p=h.split(":");return parseInt(p[0],10)*60+parseInt(p[1],10);}
 function renduTV(){
   var now=new Date(),m=now.getHours()*60+now.getMinutes();
   var d=document.getElementById("tvdate");
-  if(d)d.textContent="Télé-Québec · "+now.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · heures de Montréal";
+  if(d)d.textContent="TÃ©lÃ©-QuÃ©bec Â· "+now.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" Â· heures de MontrÃ©al";
   var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";
   var cur=-1;
   for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}
+  var nb=document.getElementById("now");
+  if(nb){
+    var titre,deb,fin;
+    if(cur<0){titre="Programmes de nuit";deb=0;fin=tvMin(TQ[0][0]);}
+    else{titre=TQ[cur][1]+(TQ[cur][2]?" (film)":"");deb=tvMin(TQ[cur][0]);fin=(cur+1<TQ.length)?tvMin(TQ[cur+1][0]):1440;}
+    var reste=fin-m;if(reste<0)reste=0;
+    var pct=Math.max(0,Math.min(1,(m-deb)/Math.max(1,fin-deb)));
+    var fmt=function(x){if(x>=1440)x=1440;var h=Math.floor(x/60),mi=x%60;if(h>=24)h=0;return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi;};
+    nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" – "+fmt(fin)+" · reste "+reste+" min</div><div class=\"pb\"><div class=\"pbi\" style=\"width:"+(pct*100).toFixed(0)+'%\"></div></div>';
+  }
   for(var j=0;j<TQ.length;j++){
     var r=document.createElement("div");r.className="row"+(j===cur?" cur":"");
     var h=document.createElement("span");h.className="h";h.textContent=TQ[j][0];
@@ -232,5 +249,5 @@ function basculer(v){
 }
 document.getElementById("tabchat").onclick=function(){basculer("chat");};
 document.getElementById("tabtv").onclick=function(){basculer("tv");};
-renduTV();setInterval(renduTV,60000);
+renduTV();setInterval(renduTV,20000);
 </script></body></html>
