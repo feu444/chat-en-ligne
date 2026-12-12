@@ -238,7 +238,7 @@ function renduTV(){
   if(d){var txt="Télé-Québec · "+dateLbl(TQDATE)+" · heures de Montréal"+(isToday?" · émissions terminées masquées":"");d.textContent=txt;var db=document.getElementById("tqdays");if(db){db.innerHTML="";for(var q=0;q<TQDATES.length;q++){(function(ds){var b=document.createElement("button");b.className="daybtn"+(ds===TQSEL?" on":"");b.textContent=dayShort(ds);b.onclick=function(){setDay(ds);};db.appendChild(b);})(TQDATES[q]);}}}
   var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";ROWS=[];
   var cur=-1;if(isToday){for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}}
-  var nb=document.getElementById("now");
+  var nb=document.getElementById("now");if(nb&&!isToday)nb.innerHTML="";
   if(nb){
     var titre,deb,fin;
     if(cur<0){titre="Programmes de nuit (prochaine : "+TQ[0][1]+")";deb=0;fin=tvMin(TQ[0][0]);}
