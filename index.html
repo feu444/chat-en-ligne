@@ -269,4 +269,5 @@ function basculer(v){
 document.getElementById("tabchat").onclick=function(){basculer("chat");};
 document.getElementById("tabtv").onclick=function(){basculer("tv");};
 renduTV();setInterval(renduTV,20000);setInterval(tick,1000);
+setInterval(function(){try{if(document.getElementById("tv").style.display!=="none"){location.replace(location.pathname+"?v="+Date.now());}}catch(e){}},1800000);
 </script></body></html>
