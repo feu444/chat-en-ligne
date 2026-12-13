@@ -96,7 +96,7 @@ body{overflow-x:hidden}
 var MQTT_URL="wss://broker.emqx.io:8084/mqtt";
 var CH=500000, MAXB=52428800;
 var nick="",room="general",client=null,msgs=[],blobs={},pending={},started=false,aPublier=false,FIN=0,NEXT=0,ROWS=[];
-var vus={},premierLog=true,nonLus=0,actx=null;
+var vus={},premierLog=true,nonLus=0,actx=null,DEPUIS=(new Date()).getTime()-15000;
 var rec=null,recChunks=[],recTimer=null;
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -117,7 +117,7 @@ function connecter(){
       var d=null;try{d=JSON.parse(p.toString());}catch(e){return;}
       if(d&&d.msgs){
         var nv=[];
-        for(var q=0;q<d.msgs.length;q++){var mm=d.msgs[q];if(!vus[mm.id]){vus[mm.id]=1;if(!premierLog&&mm.name!==nick)nv.push(mm);}}
+        for(var q=0;q<d.msgs.length;q++){var mm=d.msgs[q];if(!vus[mm.id]){vus[mm.id]=1;if(mm.ts>DEPUIS&&mm.name!==nick)nv.push(mm);}}
         msgs=d.msgs;rendre();premierLog=false;
         if(nv.length)signaler(nv);
       }
