@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Salon de clavardage</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1216;color:#e8edf3}
@@ -44,7 +44,38 @@
 #now .cd{flex:1;background:#0f1216;border-radius:10px;padding:8px 10px}
 #now .cdv{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 #now .cdl{font-size:11px;color:#9fb0c2;margin-top:3px;line-height:1.25}
-.daybtn{margin:2px 4px 6px 0;padding:3px 7px;border:1px solid #2a333f;background:#171c23;color:#9fb0c2;border-radius:8px;font-size:11px}.daybtn.on{background:#2f81f7;color:#fff;border-color:#2f81f7}</style></head><body>
+.daybtn{margin:2px 4px 6px 0;padding:3px 7px;border:1px solid #2a333f;background:#171c23;color:#9fb0c2;border-radius:8px;font-size:11px}.daybtn.on{background:#2f81f7;color:#fff;border-color:#2f81f7}
+/* --- Adaptation mobile --- */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+@supports (height:100dvh){
+  #app{height:calc(100dvh - 54px)}
+  #tv{height:calc(100dvh - 54px)}
+}
+#bar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#tqdays{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.daybtn{margin:0;padding:8px 10px;font-size:12px;min-height:36px}
+#tvlist .row{overflow-wrap:anywhere}
+@media (max-width:480px){
+  #setup{margin:14px auto;padding:18px;border-radius:14px;max-width:100%}
+  #setup h1{font-size:19px}
+  #tabs{padding:6px 8px;gap:6px}
+  #tabs button{padding:12px 6px;font-size:14px;min-height:44px}
+  #tv{padding:12px 12px calc(18px + env(safe-area-inset-bottom))}
+  #tv h2{font-size:17px}
+  #tvlist .row{font-size:13.5px;padding:9px 10px;gap:8px}
+  .daybtn{flex:1 1 auto;text-align:center;padding:9px 8px;font-size:12.5px}
+  #bar{gap:6px;padding:8px}
+  #bar button{width:40px;height:40px}
+  #txt{padding:12px;font-size:16px}
+  .m{max-width:92%}
+}
+@media (max-width:360px){
+  #tabs button{font-size:13px;padding:11px 4px}
+  #tvlist .row{font-size:13px}
+  .daybtn{font-size:12px}
+}
+</style></head><body>
 <div id="tabs"><button id="tabchat" class="on">&#128172; Clavardage</button><button id="tabtv">&#128250; Horaire t&eacute;l&eacute;</button></div>
 <div id="setup"><h1>Salon de clavardage</h1>
 <label for="nick">Votre nom</label><input id="nick" maxlength="24" placeholder="Ex. Alex">
