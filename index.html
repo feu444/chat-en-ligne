@@ -97,6 +97,7 @@ var MQTT_URL="wss://broker.emqx.io:8084/mqtt";
 var CH=500000, MAXB=52428800;
 var nick="",room="general",client=null,msgs=[],blobs={},pending={},started=false,aPublier=false,FIN=0,NEXT=0,ROWS=[];
 var vus={},premierLog=true,nonLus=0,actx=null,DEPUIS=(new Date()).getTime()-15000;
+var MOI=(function(){try{var x=sessionStorage.getItem("twin_cid");if(!x){x=uid();sessionStorage.setItem("twin_cid",x);}return x;}catch(e){return uid();}})();
 var rec=null,recChunks=[],recTimer=null;
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -117,7 +118,7 @@ function connecter(){
       var d=null;try{d=JSON.parse(p.toString());}catch(e){return;}
       if(d&&d.msgs){
         var nv=[];
-        for(var q=0;q<d.msgs.length;q++){var mm=d.msgs[q];if(!vus[mm.id]){vus[mm.id]=1;if(mm.ts>DEPUIS&&mm.name!==nick)nv.push(mm);}}
+        for(var q=0;q<d.msgs.length;q++){var mm=d.msgs[q];if(!vus[mm.id]){vus[mm.id]=1;if(mm.ts>DEPUIS&&mm.c!==MOI)nv.push(mm);}}
         msgs=d.msgs;rendre();premierLog=false;
         if(nv.length)signaler(nv);
       }
@@ -186,7 +187,7 @@ function afficheMedia(m,el,url){
   else{var l=document.createElement("a");l.className="dl";l.href=url;l.download=m.fileName||"fichier";l.textContent="Telecharger "+(m.fileName||"fichier")+" ("+taille(m.size)+")";el.appendChild(l);}
 }
 function ajouter(kind,extra){
-  var m={id:uid(),name:nick,ts:Date.now(),kind:kind};
+  var m={id:uid(),name:nick,ts:Date.now(),kind:kind,c:MOI};
   for(var k in extra)m[k]=extra[k];
   msgs.push(m);publier();rendre();
 }
