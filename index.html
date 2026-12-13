@@ -75,7 +75,7 @@ body{overflow-x:hidden}
   #tvlist .row{font-size:13px}
   .daybtn{font-size:12px}
 }
-</style></head><body>
+#tabchat{position:relative}#tabchat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#35d07f;margin-left:6px;vertical-align:middle;box-shadow:0 0 6px #35d07f99}</style></head><body>
 <div id="tabs"><button id="tabchat" class="on">&#128172; Clavardage</button><button id="tabtv">&#128250; Horaire t&eacute;l&eacute;</button></div>
 <div id="setup"><h1>Salon de clavardage</h1>
 <label for="nick">Votre nom</label><input id="nick" maxlength="24" placeholder="Ex. Alex">
@@ -142,7 +142,7 @@ function rendre(){
 function preparerSon(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();}catch(e){}}
 function bip(){try{preparerSon();if(!actx)return;var t0=actx.currentTime;[880,1180].forEach(function(f,k){var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+k*0.16);g.gain.exponentialRampToValueAtTime(0.22,t0+k*0.16+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+k*0.16+0.13);o.connect(g);g.connect(actx.destination);o.start(t0+k*0.16);o.stop(t0+k*0.16+0.15);});}catch(e){}}
 function demanderNotif(){try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();}catch(e){}}
-function majBadge(){var b=document.getElementById("tabchat");if(!b)return;b.innerHTML="&#128172; Clavardage"+(nonLus>0?" ("+nonLus+")":"");}
+function majBadge(){var b=document.getElementById("tabchat");if(!b)return;b.innerHTML="&#128172; Clavardage"+(nonLus>0?'<span class="dot"></span>':"");}
 function signaler(nv){var m=nv[nv.length-1];bip();nonLus+=nv.length;majBadge();if(document.hidden||!document.hasFocus()){try{if("Notification" in window&&Notification.permission==="granted"){var txt=m.kind==="text"?(m.body||""):(m.kind==="image"?"Photo":m.kind==="video"?"Vidéo":m.kind==="audio"?"Message vocal":"Fichier");var n=new Notification("Nouveau message de "+m.name,{body:String(txt).slice(0,120),tag:"twinchat"});n.onclick=function(){try{window.focus();}catch(e){}n.close();};}}catch(e){}}}
 function carte(m){
   var d=document.createElement("div");
