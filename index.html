@@ -81,7 +81,7 @@ body{overflow-x:hidden}
 <label for="nick">Votre nom</label><input id="nick" maxlength="24" placeholder="Ex. Alex">
 <label for="room">Nom du salon</label><input id="room" maxlength="40" value="general">
 <button id="go">Entrer</button>
-<p class="hint">Sans compte ni base de donnÃ©es : les messages et les mÃ©dias restent dans le salon, sur un service public. Tous doivent ecrire le meme nom de salon.</p></div>
+<p class="hint">Sans compte ni base de données : les messages et les médias restent dans le salon, sur un service public. Tous doivent ecrire le meme nom de salon.</p></div>
 <div id="app" style="display:none">
 <div id="top"><span id="who"></span><span id="st">connexion...</span></div>
 <div id="msgs"></div>
@@ -110,7 +110,7 @@ function prog(p,t){if(p===null){$("prog").style.display="none";return;}$("prog")
 function base(){return "twinchat/"+room.toLowerCase().replace(/[^a-z0-9_-]/g,"");}
 function connecter(){
   client=mqtt.connect(MQTT_URL,{clientId:"twin_"+uid(),clean:true,reconnectPeriod:3000,connectTimeout:8000});
-  client.on("connect",function(){statut("connectÃ©");client.subscribe(base()+"/log");client.subscribe(base()+"/b/+/+");for(var id in pending){client.subscribe(base()+"/b/"+id+"/+");}if(aPublier){aPublier=false;publier();}});
+  client.on("connect",function(){statut("connecté");client.subscribe(base()+"/log");client.subscribe(base()+"/b/+/+");for(var id in pending){client.subscribe(base()+"/b/"+id+"/+");}if(aPublier){aPublier=false;publier();}});
   client.on("reconnect",function(){statut("reconnexion...");});
   client.on("error",function(){statut("hors ligne");});
   client.on("message",function(t,p){
@@ -144,7 +144,7 @@ function preparerSon(){try{actx=actx||new (window.AudioContext||window.webkitAud
 function bip(){try{preparerSon();if(!actx)return;var t0=actx.currentTime;[880,1180].forEach(function(f,k){var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+k*0.16);g.gain.exponentialRampToValueAtTime(0.22,t0+k*0.16+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+k*0.16+0.13);o.connect(g);g.connect(actx.destination);o.start(t0+k*0.16);o.stop(t0+k*0.16+0.15);});}catch(e){}}
 function demanderNotif(){try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();}catch(e){}}
 function majBadge(){var b=document.getElementById("tabchat");if(!b)return;b.innerHTML="&#128172; Clavardage"+(nonLus>0?'<span class="dot"></span>':"");}
-function signaler(nv){var m=nv[nv.length-1];bip();nonLus+=nv.length;majBadge();if(document.hidden||!document.hasFocus()){try{if("Notification" in window&&Notification.permission==="granted"){var txt=m.kind==="text"?(m.body||""):(m.kind==="image"?"Photo":m.kind==="video"?"VidÃ©o":m.kind==="audio"?"Message vocal":"Fichier");var n=new Notification("Nouveau message de "+m.name,{body:String(txt).slice(0,120),tag:"twinchat"});n.onclick=function(){try{window.focus();}catch(e){}n.close();};}}catch(e){}}}
+function signaler(nv){var m=nv[nv.length-1];bip();nonLus+=nv.length;majBadge();if(document.hidden||!document.hasFocus()){try{if("Notification" in window&&Notification.permission==="granted"){var txt=m.kind==="text"?(m.body||""):(m.kind==="image"?"Photo":m.kind==="video"?"Vidéo":m.kind==="audio"?"Message vocal":"Fichier");var n=new Notification("Nouveau message de "+m.name,{body:String(txt).slice(0,120),tag:"twinchat"});n.onclick=function(){try{window.focus();}catch(e){}n.close();};}}catch(e){}}}
 function carte(m){
   var d=document.createElement("div");
   d.className="m"+(m.name===nick?" mine":"");
@@ -252,11 +252,11 @@ $("mic").onclick=function(){
     };
     rec.start();$("mic").textContent="\u23F9";
     recTimer=setTimeout(function(){if(rec&&rec.state==="recording")rec.stop();},120000);
-  }).catch(function(){$("mic").textContent="\uD83C\uDFA4";alert("AccÃ¨s au micro refusÃ©");});
+  }).catch(function(){$("mic").textContent="\uD83C\uDFA4";alert("Accès au micro refusé");});
 };
 $("go").onclick=function(){
   preparerSon();demanderNotif();
-  var n=$("nick").value.trim()||"InvitÃ©",r=$("room").value.trim()||"general";
+  var n=$("nick").value.trim()||"Invité",r=$("room").value.trim()||"general";
   try{localStorage.setItem("nick",n);localStorage.setItem("room",r);}catch(e){}
   demarrer(n,r);
 };
@@ -269,7 +269,7 @@ function mtlParts(){try{var o={};new Intl.DateTimeFormat("en-CA",{timeZone:"Amer
 function mtlMin(){var o=mtlParts();return (parseInt(o.hour,10)%24)*60+parseInt(o.minute,10);}
 function mtlSec(){var o=mtlParts();return (parseInt(o.hour,10)%24)*3600+parseInt(o.minute,10)*60+parseInt(o.second||"0",10);}
 function duree(s){if(s<0)s=0;var hh2=Math.floor(s/3600),mm2=Math.floor((s%3600)/60),ss2=s%60;var p2=function(n){return (n<10?"0":"")+n;};return hh2>0?(hh2+" h "+p2(mm2)+" min"):(mm2+" min "+p2(ss2)+" s");}
-function tick(){if(TQSEL!==mtlDate())return;var s=mtlSec();var e=document.getElementById("cdEnd");if(e)e.textContent=duree(FIN-s);var n=document.getElementById("cdNext");if(n)n.textContent=duree(NEXT-s);for(var i=0;i<TQ.length;i++){var el=ROWS[i];if(!el)continue;var st=tvMin(TQ[i][0])*60,en=(i+1<TQ.length?tvMin(TQ[i+1][0]):1440)*60;if(s>=st&&s<en)el.textContent="reste "+duree(en-s);else if(s<st)el.textContent="dans "+duree(st-s);else el.textContent="terminÃ©";}}
+function tick(){if(TQSEL!==mtlDate())return;var s=mtlSec();var e=document.getElementById("cdEnd");if(e)e.textContent=duree(FIN-s);var n=document.getElementById("cdNext");if(n)n.textContent=duree(NEXT-s);for(var i=0;i<TQ.length;i++){var el=ROWS[i];if(!el)continue;var st=tvMin(TQ[i][0])*60,en=(i+1<TQ.length?tvMin(TQ[i+1][0]):1440)*60;if(s>=st&&s<en)el.textContent="reste "+duree(en-s);else if(s<st)el.textContent="dans "+duree(st-s);else el.textContent="terminé";}}
 function mtlDate(){var o=mtlParts();return o.year+"-"+o.month+"-"+o.day;}
 function dateLbl(s){var p=s.split("-");return new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10)).toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});}
 var TQRAW=TQDATA[TQDATE];
@@ -277,9 +277,9 @@ var TQ=[];function rebuildTQ(){TQ=[];var last=-1;for(var i=0;i<TQRAW.length;i++)
 function tvMin(h){var p=h.split(":");return parseInt(p[0],10)*60+parseInt(p[1],10);}
 function renduTV(){
   rebuildTQ();var m=mtlMin();var isToday=(TQSEL===mtlDate());
-  if(TQ.length===0){var bx0=document.getElementById("tvlist");if(bx0)bx0.innerHTML="<div class=\"hint\" style=\"padding:12px\">Grille pas encore publiÃ©e par TV Hebdo pour le 21 dÃ©cembre.</div>";var nw0=document.getElementById("now");if(nw0)nw0.innerHTML="";return;}
+  if(TQ.length===0){var bx0=document.getElementById("tvlist");if(bx0)bx0.innerHTML="<div class=\"hint\" style=\"padding:12px\">Grille pas encore publiée par TV Hebdo pour le 21 décembre.</div>";var nw0=document.getElementById("now");if(nw0)nw0.innerHTML="";return;}
   var d=document.getElementById("tvdate");
-  if(d){var txt="TÃ©lÃ©-QuÃ©bec Â· "+dateLbl(TQDATE)+" Â· heures de MontrÃ©al"+(isToday?" Â· Ã©missions terminÃ©es masquÃ©es":"");d.textContent=txt;var db=document.getElementById("tqdays");if(db){db.innerHTML="";for(var q=0;q<TQDATES.length;q++){(function(ds){var b=document.createElement("button");b.className="daybtn"+(ds===TQSEL?" on":"");b.textContent=dayShort(ds);b.onclick=function(){setDay(ds);};db.appendChild(b);})(TQDATES[q]);}}}
+  if(d){var txt="Télé-Québec · "+dateLbl(TQDATE)+" · heures de Montréal"+(isToday?" · émissions terminées masquées":"");d.textContent=txt;var db=document.getElementById("tqdays");if(db){db.innerHTML="";for(var q=0;q<TQDATES.length;q++){(function(ds){var b=document.createElement("button");b.className="daybtn"+(ds===TQSEL?" on":"");b.textContent=dayShort(ds);b.onclick=function(){setDay(ds);};db.appendChild(b);})(TQDATES[q]);}}}
   var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";ROWS=[];
   var cur=-1;if(isToday){for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}}
   var nb=document.getElementById("now");if(nb&&!isToday)nb.innerHTML="";
@@ -290,7 +290,7 @@ function renduTV(){
     var reste=fin-m;if(reste<0)reste=0;
     var pct=Math.max(0,Math.min(1,(m-deb)/Math.max(1,fin-deb)));
     var fmt=function(x){if(x>=1440)x=1440;var h=Math.floor(x/60),mi=x%60;if(h>=24)h=0;return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi;};
-    FIN=fin*60;NEXT=((cur+1<TQ.length)?tvMin(TQ[cur+1][0]):1440)*60;var nt=(cur+1<TQ.length)?TQ[cur+1][1]:"la fin de la journÃ©e";if(isToday)nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" â "+fmt(fin)+'</div><div class="cds"><div class="cd"><div class="cdv" id="cdEnd">â</div><div class="cdl">avant la fin</div></div><div class="cd"><div class="cdv" id="cdNext">â</div><div class="cdl" id="cdNextLbl">avant '+esc(nt)+'</div></div></div><div class="pb"><div class="pbi" style="width:'+(pct*100).toFixed(0)+'%"></div></div>';
+    FIN=fin*60;NEXT=((cur+1<TQ.length)?tvMin(TQ[cur+1][0]):1440)*60;var nt=(cur+1<TQ.length)?TQ[cur+1][1]:"la fin de la journée";if(isToday)nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" â "+fmt(fin)+'</div><div class="cds"><div class="cd"><div class="cdv" id="cdEnd">â</div><div class="cdl">avant la fin</div></div><div class="cd"><div class="cdv" id="cdNext">â</div><div class="cdl" id="cdNextLbl">avant '+esc(nt)+'</div></div></div><div class="pb"><div class="pbi" style="width:'+(pct*100).toFixed(0)+'%"></div></div>';
   }
   for(var j=0;j<TQ.length;j++){
     var finJ=(j+1<TQ.length)?tvMin(TQ[j+1][0]):1440;
