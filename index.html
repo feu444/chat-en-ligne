@@ -281,16 +281,15 @@ function renduTV(){
   var d=document.getElementById("tvdate");
   if(d){var txt="Télé-Québec · "+dateLbl(TQDATE)+" · heures de Montréal"+(isToday?" · émissions terminées masquées":"");d.textContent=txt;var db=document.getElementById("tqdays");if(db){db.innerHTML="";for(var q=0;q<TQDATES.length;q++){(function(ds){var b=document.createElement("button");b.className="daybtn"+(ds===TQSEL?" on":"");b.textContent=dayShort(ds);b.onclick=function(){setDay(ds);};db.appendChild(b);})(TQDATES[q]);}}}
   var box=document.getElementById("tvlist");if(!box)return;box.innerHTML="";ROWS=[];
-  var cur=-1;if(isToday){for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}}
-  var nb=document.getElementById("now");if(nb&&!isToday)nb.innerHTML="";
-  if(nb){
+  var cur=-1;for(var i=0;i<TQ.length;i++){if(tvMin(TQ[i][0])<=m)cur=i;}
+  var nb=document.getElementById("now");if(nb){
     var titre,deb,fin;
     if(cur<0){titre="Programmes de nuit (prochaine : "+TQ[0][1]+")";deb=0;fin=tvMin(TQ[0][0]);}
     else{titre=TQ[cur][1]+(TQ[cur][2]?" (film)":"");deb=tvMin(TQ[cur][0]);fin=(cur+1<TQ.length)?tvMin(TQ[cur+1][0]):1440;}
     var reste=fin-m;if(reste<0)reste=0;
     var pct=Math.max(0,Math.min(1,(m-deb)/Math.max(1,fin-deb)));
     var fmt=function(x){if(x>=1440)x=1440;var h=Math.floor(x/60),mi=x%60;if(h>=24)h=0;return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi;};
-    FIN=fin*60;NEXT=((cur+1<TQ.length)?tvMin(TQ[cur+1][0]):1440)*60;var nt=(cur+1<TQ.length)?TQ[cur+1][1]:"la fin de la journée";if(isToday)nb.innerHTML='<div class="lbl">&#9654; En ce moment</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" â "+fmt(fin)+'</div><div class="cds"><div class="cd"><div class="cdv" id="cdEnd">â</div><div class="cdl">avant la fin</div></div><div class="cd"><div class="cdv" id="cdNext">â</div><div class="cdl" id="cdNextLbl">avant '+esc(nt)+'</div></div></div><div class="pb"><div class="pbi" style="width:'+(pct*100).toFixed(0)+'%"></div></div>';
+    FIN=fin*60;NEXT=((cur+1<TQ.length)?tvMin(TQ[cur+1][0]):1440)*60;var nt=(cur+1<TQ.length)?TQ[cur+1][1]:"la fin de la journée";nb.innerHTML='<div class="lbl">'+(isToday?'&#9654; En ce moment':'&#9654; À cette heure ('+dayShort(TQDATE)+')')+'</div><div class="ttl">'+titre+'</div><div class="sub">'+fmt(deb)+" â "+fmt(fin)+'</div><div class="cds"><div class="cd"><div class="cdv" id="cdEnd">â</div><div class="cdl">avant la fin</div></div><div class="cd"><div class="cdv" id="cdNext">â</div><div class="cdl" id="cdNextLbl">avant '+esc(nt)+'</div></div></div><div class="pb"><div class="pbi" style="width:'+(pct*100).toFixed(0)+'%"></div></div>';
   }
   for(var j=0;j<TQ.length;j++){
     var finJ=(j+1<TQ.length)?tvMin(TQ[j+1][0]):1440;
